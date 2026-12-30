@@ -52,7 +52,9 @@ static void file_save(GSimpleAction* const, GVariant* const, const gpointer data
     struct AppData* const app_data = data;
 
     if (!is_unsaved(app_data))
+    {
         return;
+    }
 
     if (g_str_equal(app_data->file_name, "") || g_str_equal(app_data->file_path, ""))
     {
@@ -83,11 +85,35 @@ static void file_save_as(GSimpleAction* const, GVariant* const, const gpointer d
 void init_file_menu(GtkApplication* const app, struct AppData* const app_data)
 {
     const GActionEntry action_entries[] = {
-        {.name = "file-new", .activate = file_new, .parameter_type = nullptr, .state = nullptr, .change_state = nullptr},
-        {.name = "file-open", .activate = file_open, .parameter_type = nullptr, .state = nullptr, .change_state = nullptr},
-        {.name = "file-reload", .activate = file_reload, .parameter_type = nullptr, .state = nullptr, .change_state = nullptr},
-        {.name = "file-save", .activate = file_save, .parameter_type = nullptr, .state = nullptr, .change_state = nullptr},
-        {.name = "file-save-as", .activate = file_save_as, .parameter_type = nullptr, .state = nullptr, .change_state = nullptr}
+        {.name = "file-new",
+         .activate = file_new,
+         .parameter_type = nullptr,
+         .state = nullptr,
+         .change_state = nullptr},
+
+        {.name = "file-open",
+         .activate = file_open,
+         .parameter_type = nullptr,
+         .state = nullptr,
+         .change_state = nullptr},
+
+        {.name = "file-reload",
+         .activate = file_reload,
+         .parameter_type = nullptr,
+         .state = nullptr,
+         .change_state = nullptr},
+
+        {.name = "file-save",
+         .activate = file_save,
+         .parameter_type = nullptr,
+         .state = nullptr,
+         .change_state = nullptr},
+
+        {.name = "file-save-as",
+         .activate = file_save_as,
+         .parameter_type = nullptr,
+         .state = nullptr,
+         .change_state = nullptr}
     };
 
     g_action_map_add_action_entries(G_ACTION_MAP(app), action_entries, G_N_ELEMENTS(action_entries), app_data);
@@ -107,7 +133,8 @@ void open_file(GFile* const file, struct AppData* const app_data)
 
     if (file)
     {
-        if (g_file_load_contents(file, nullptr, &content, &length, nullptr, nullptr) && g_utf8_validate(content, (gssize)length, nullptr))
+        if (g_file_load_contents(file, nullptr, &content, &length, nullptr, nullptr) &&
+            g_utf8_validate(content, (gssize)length, nullptr))
         {
             GFile* const parent = g_file_get_parent(file);
 
@@ -133,7 +160,9 @@ bool save_file(GFile* const file, struct AppData* const app_data)
     const glong content_length = g_utf8_strlen(buffered_file_content, -1);
     bool result;
 
-    if (g_file_replace_contents(file, buffered_file_content, content_length, nullptr, false, G_FILE_CREATE_NONE, nullptr, nullptr, nullptr) && g_utf8_validate(buffered_file_content, content_length, nullptr))
+    if (g_file_replace_contents(file, buffered_file_content, content_length, nullptr, false, G_FILE_CREATE_NONE,
+                                nullptr, nullptr, nullptr) &&
+        g_utf8_validate(buffered_file_content, content_length, nullptr))
     {
         set_window_title(g_strdup_printf("NEdit - %s", app_data->file_name), app_data);
         result = true;

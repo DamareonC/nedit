@@ -15,7 +15,7 @@ struct AppData
     GtkWindow* window;
     GtkTextBuffer* text_buffer;
     char* window_title;
-    char* file_name;
+    char* file_name; // Name is separated from path so that it can be displayed in the title
     char* file_path;
     char* file_content;
     enum UnsavedType unsaved_type;
